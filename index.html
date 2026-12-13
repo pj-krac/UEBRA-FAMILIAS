@@ -2173,28 +2173,31 @@ async function loadGrades(){
   const list=document.getElementById("gradesList"), special=document.getElementById("specialGrades");
   list.innerHTML='<div class="loading">Cargando progreso académico...</div>';special.innerHTML="";
   try{
-  const [academicRes,specialRes,itemsRes,projectRes]=await Promise.all([
+  const [academicRes,specialRes]=await Promise.all([
     db.rpc("family_student_grades",{p_student_id:studentId}),
-    db.rpc("family_student_special_grades",{p_student_id:studentId}),
-    db.rpc("family_student_grade_items",{p_student_id:studentId}),
-    db.rpc("family_student_project_detail",{p_student_id:studentId})
+    db.rpc("family_student_special_grades",{p_student_id:studentId})
   ]);
   if(request!==gradeRequest||currentStudent?.id!==studentId)return;
   if(academicRes.error)throw academicRes.error;
-  const rows=academicRes.data||[],items=itemsRes.error?[]:itemsRes.data||[],projects=projectRes.error?[]:projectRes.data||[];
+  const rows=academicRes.data||[];
+  if(specialRes.error)console.error("Evaluaciones especiales:",specialRes.error);
   const sp=specialRes.error?null:(specialRes.data||[])[0];
   function render(t){
     const counts=[0,0,0,0,0], low=[];
     const cards=rows.map(r=>{
       const k=progressLevel(r['trimestre_'+t]), level=progressLevels[k];counts[k]++;
       if(k===2||k===3)low.push(r.asignatura||'Asignatura');
-      return `<div class="grade-card"><div class="grade-subject">${escapeHtml(r.asignatura||'Asignatura')}</div><div class="progress-level">${progressFace(k)}<div><strong style="color:${level.color}">${level.label}</strong><small>${level.message}</small></div></div><details class="progress-detail"><summary>Consultar calificaciones y detalle académico</summary><div class="grade-grid">${gradeBox('T1',r.trimestre_1)}${gradeBox('T2',r.trimestre_2)}${gradeBox('T3',r.trimestre_3)}${gradeBox('PAL',r.pal)}</div>${itemsRes.error||projectRes.error?'<p>No se pudo cargar parte del detalle académico.</p>':''}<div class="grade-detail">${renderSubjectDetail(r,items,projects)}</div></details></div>`;
+      return `<div class="grade-card"><div class="grade-subject">${escapeHtml(r.asignatura||'Asignatura')}</div><div class="progress-level">${progressFace(k)}<div><strong style="color:${level.color}">${level.label}</strong><small>${level.message}</small></div></div></div>`;
     });
-    if(sp){for(const [flag,prefix,label] of [['aplica_animacion','animacion','Animación a la Lectura'],['aplica_ovp','ovp','Orientación Vocacional y Profesional (OVP)'],['aplica_comportamiento','comportamiento','Comportamiento']]){
-      if(sp[flag])cards.push(`<div class="grade-card"><div class="grade-subject">${label}</div><div class="progress-special">${escapeHtml(gradeDisplay(sp[prefix+'_t'+t]))}</div></div>`);
-    }}
+    const formation=[];
+    if(sp){
+      if(sp.aplica_animacion){const k=progressLevel(sp['animacion_t'+t]), l=progressLevels[k];formation.push(`<div class="grade-card"><div class="grade-subject">Animación a la Lectura</div><div class="progress-level">${progressFace(k)}<div><strong style="color:${l.color}">${l.label}</strong><small>${l.message}</small></div></div></div>`);}
+      if(sp.aplica_ovp)formation.push(`<div class="grade-card"><div class="grade-subject">Orientación Vocacional y Profesional (OVP)</div><div class="progress-special">${escapeHtml(sp['ovp_t'+t]||'Pendiente de evaluación')}</div></div>`);
+      if(sp.aplica_comportamiento)formation.push(`<div class="grade-card"><div class="grade-subject">Acompañamiento Integral · Comportamiento</div><div class="progress-special">${escapeHtml(sp['comportamiento_t'+t]||'Pendiente de evaluación')}</div></div>`);
+    }
     const alert=low.length?`<div class="progress-alert" role="status"><strong>⚠ Alerta de bajo rendimiento</strong><div>Su representado requiere acompañamiento en ${low.length} asignatura(s): ${low.map(escapeHtml).join(', ')}.</div><div>Se recomienda coordinar estrategias de refuerzo con los docentes.</div></div>`:rows.length&&counts[4]===0?'<div class="progress-alert" style="border-left-color:#15803d"><strong>¡Felicitaciones!</strong> Alcanza o domina los aprendizajes en todas las asignaturas académicas.</div>':'<div class="progress-alert" style="border-left-color:#64748b">Hay información pendiente de evaluación o aún no disponible.</div>';
-    list.innerHTML=`<div class="progress-periods" role="group" aria-label="Trimestre">${[1,2,3].map(n=>`<button type="button" data-period="${n}" aria-pressed="${n===t}">Trimestre ${n}</button>`).join('')}</div>${alert}<div class="progress-summary">${progressLevels.map((l,i)=>`<div><strong style="color:${l.color}">${counts[i]}</strong>${l.label}</div>`).join('')}</div><div class="grade-list">${cards.join('')||'<div class="empty-state">No existen evaluaciones disponibles.</div>'}</div>${specialRes.error?'<p>No fue posible consultar las evaluaciones especiales.</p>':''}`;
+    list.innerHTML=`<div class="progress-periods" role="group" aria-label="Trimestre">${[1,2,3].map(n=>`<button type="button" data-period="${n}" aria-pressed="${n===t}">Trimestre ${n}</button>`).join('')}</div>${alert}<div class="progress-summary">${progressLevels.map((l,i)=>`<div><strong style="color:${l.color}">${counts[i]}</strong>${l.label}</div>`).join('')}</div><div class="grade-list">${cards.join('')||'<div class="empty-state">No existen evaluaciones disponibles.</div>'}</div>${formation.length?'<h3>Formación integral</h3><div class="grade-list">'+formation.join('')+'</div>':''}${specialRes.error?'<p role="status">Formación integral: información temporalmente no disponible. <button type="button" id="retrySpecial">Reintentar</button></p>':''}<details class="progress-detail"><summary>Informe académico del trimestre</summary><div class="grade-list">${rows.map(r=>`<div class="grade-detail-row"><span>${escapeHtml(r.asignatura||'Asignatura')}</span><strong>${escapeHtml(gradeDisplay(r['trimestre_'+t]))}</strong></div>`).join('')}</div></details>`;
+    list.querySelector('#retrySpecial')?.addEventListener('click',loadGrades);
     list.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>render(Number(b.dataset.period))));
   }
   render(1);
