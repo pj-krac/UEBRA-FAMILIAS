@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123f73">
+<meta name="theme-color" content="#142b49">
 
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -584,8 +584,18 @@ button{
 .data-update-status.BORRADOR{background:#fef3c7;color:#92400e}.data-update-status.ENVIADO{background:#dbeafe;color:#1e40af}.data-update-status.OBSERVADO{background:#fee2e2;color:#991b1b}.data-update-status.REVISADO{background:#dcfce7;color:#166534}
 .data-update-section{border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:12px 0;background:#fff}.data-update-section h4{margin:0 0 12px;color:#163f6d}.data-update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.data-update-field label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}.data-update-field input,.data-update-field select,.data-update-field textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;background:#fff}.data-update-field textarea{min-height:72px;resize:vertical}.data-update-field.full{grid-column:1/-1}.data-update-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.data-update-observation{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:12px;margin:10px 0}.data-update-closed{padding:18px;text-align:center;background:#f8fafc;border-radius:12px;color:#64748b}.readonly-note{font-size:11px;color:#64748b;margin-top:4px}@media(max-width:700px){.data-update-grid{grid-template-columns:1fr}}
 
+
+.progress-periods{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.progress-periods button{flex:1;min-width:80px;padding:10px 5px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#123f73;font-weight:700}.progress-periods button[aria-pressed=true]{background:#123f73;color:white}.progress-alert{border:1px solid #e2e8f0;border-left:4px solid #d97706;border-radius:12px;padding:12px;margin:10px 0;line-height:1.45;background:#fff}.progress-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.progress-summary div{border:1px solid #e2e8f0;border-radius:10px;padding:9px;font-size:12px}.progress-summary strong{display:block;font-size:22px}.progress-face{width:60px;height:60px;flex:none}.progress-level{display:flex;align-items:center;gap:10px;margin-top:10px}.progress-level strong{display:block;font-size:14px}.progress-level small{display:block;color:#475569;margin-top:4px}.progress-detail{margin-top:12px}.progress-detail summary{cursor:pointer;color:#123f73;font-weight:700;font-size:13px}.progress-detail .grade-grid{margin-top:10px}.progress-detail .grade-detail{margin-top:10px}.progress-special{font-size:14px;margin-top:10px;color:#334155}
+
 </style>
-<style>.calendar-family-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.calendar-family-filters label{display:grid;gap:6px}.calendar-family-filters input{font:inherit;padding:10px;max-width:100%}.calendar-family-event{padding:14px;border:1px solid #dce5ef;border-radius:12px;margin:12px 0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2876c7;outline-offset:3px}#calendarTab{scroll-margin-top:16px}@media(max-width:600px){.calendar-family-filters label{flex:1 1 100%}}</style></head>
+<style>.calendar-family-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.calendar-family-filters label{display:grid;gap:6px}.calendar-family-filters input{font:inherit;padding:10px;max-width:100%}.calendar-family-event{padding:14px;border:1px solid #dce5ef;border-radius:12px;margin:12px 0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2876c7;outline-offset:3px}#calendarTab{scroll-margin-top:16px}@media(max-width:600px){.calendar-family-filters label{flex:1 1 100%}}</style>
+<style id="premium-theme">
+:root{--navy:#142b49;--ink:#172b43;--muted:#52657b;--gold:#b99757;--line:#dce4ee;--paper:#f5f7fb}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at top right,#355677 0,transparent 48%),#142b49;color:var(--ink);line-height:1.55}
+.page{padding:32px 20px;align-items:flex-start}.card{max-width:980px;padding:36px;border-radius:28px;background:#fff;box-shadow:0 24px 80px #07172e55;border-top:4px solid var(--gold)}.card:has(#familyView.hidden){max-width:480px;margin:auto}.brand{margin-bottom:30px}.institution-logo{width:104px;max-height:104px}.brand h1{font-size:30px;letter-spacing:-1.2px}.subtitle{color:var(--muted)}h1,h2,h3{color:var(--navy);letter-spacing:-.35px}button,input,select,textarea{font-family:inherit}button{min-height:44px;transition:background .16s,box-shadow .16s}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #2876c7;outline-offset:3px}.primary{background:var(--navy);box-shadow:0 5px 14px #142b4922}.primary:hover{background:#254a73}input{background:#f8fafc;border-color:var(--line)}.premium-kicker{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#80622e;margin:12px 0 5px}.family-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:16px;padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:20px}.family-header .institution-logo{width:60px;margin:0}.family-header h2{font-size:24px}.family-name,.family-document{flex-basis:100%}.student-header{background:linear-gradient(115deg,#142b49,#284b70);border:0;border-radius:20px;padding:24px;text-align:left;border-bottom:3px solid var(--gold)}.student-header h2{color:#fff;font-size:24px}.course-line{color:#dbe6f2}.tabs{grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);padding:8px;gap:8px;border:1px solid var(--line);border-radius:18px}.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:76px;padding:10px 6px;border-radius:12px;color:#41566f;line-height:1.25;font-size:13px}.tab svg{width:23px;height:23px;flex:none}.tab.active{background:var(--navy);color:white;box-shadow:0 4px 10px #142b4925}.tab:not(.active):hover{background:#e4ebf4}.tab span:empty{display:none}.section-title,.history-title{font-size:21px;margin:22px 0 14px}.student-card,.grade-card,.history-item,.notice-card,.attention-card,.special-card,.calendar-family-event{border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 3px 12px #142b4908;padding:18px;overflow-wrap:anywhere}.student-card{background:var(--paper)}.grade-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.grade-subject{font-size:16px;color:var(--navy)}.grade-intro,.attention-intro{background:var(--paper);border-color:var(--line);font-size:14px;padding:16px}.progress-periods{background:var(--paper);padding:6px;border-radius:14px;gap:5px}.progress-periods button{min-width:0;border:0;background:transparent;font-size:13px}.progress-periods button[aria-pressed=true]{background:var(--navy)}.progress-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0}.progress-summary div{background:var(--paper);border-color:var(--line);border-radius:14px;padding:12px;overflow-wrap:anywhere}.progress-summary strong{font-size:28px;line-height:1.2;margin-bottom:5px}.progress-alert{padding:16px;border-radius:14px;background:#fffcf5}.progress-level{align-items:center;gap:12px}.progress-face{width:66px;height:66px}.progress-detail summary{cursor:pointer;color:var(--navy);font-weight:650;font-size:13px;padding:12px 0;min-height:44px}.grade-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grade-detail-row{font-size:13px}.stat{background:var(--paper);border-radius:16px;padding:18px 8px}.stat-number{font-size:30px}.secondary{background:#edf1f6;color:var(--navy)}.premium-footer{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.4px;margin-top:24px;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:680px){.page{padding:12px 8px}.card{padding:20px 15px;margin:0;border-radius:21px}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}.tab{font-size:12px;min-height:72px}.grade-list{grid-template-columns:1fr}.progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-summary div:last-child{grid-column:1/-1}.student-header{padding:18px}.student-header h2{font-size:20px}.family-header{padding:14px}.family-header h2{font-size:20px}.grade-card{padding:15px}.progress-periods button{font-size:12px}.grade-detail-row{gap:6px}.brand h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style></head>
 
 <body>
 
@@ -600,6 +610,7 @@ button{
          alt="Escudo UEBRA"
          class="institution-logo">
 
+    <div class="premium-kicker">Portal de familias</div>
     <h1>UEBRA<span style="color:#2563eb">+</span> Familias</h1>
 
     <p class="subtitle">
@@ -750,48 +761,36 @@ button{
 
 
     <div id="satFamilyNotice" class="hidden" role="status" style="background:#fff4d6;border:1px solid #e6c66b;border-radius:12px;padding:14px;margin:12px 0"></div>
-    <div class="tabs"><button type="button" class="tab" data-tab="calendar">📅 Calendario institucional</button>
+    <div class="tabs"><button type="button" class="tab" data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Calendario institucional</span></button>
 
-      <button class="tab active"
+      <button class="tab active" aria-pressed="true"
               data-tab="attendance"
-              type="button">
-        Asistencia
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 13 3 3 5-6M9 4V2h6v2"/></svg><span>Asistencia</span></button>
 
       <button id="gradesTabButton"
               class="tab"
               data-tab="grades"
-              type="button">
-        Calificaciones
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5-9-5Zm4 3v6q5 4 10 0v-6m4-3v7"/></svg><span>Progreso académico</span></button>
 
       <button id="noticesTabButton"
               class="tab"
               data-tab="notices"
-              type="button">
-        Novedades <span id="unreadNoticesCount"></span>
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Zm4 4h8m-8 4h5"/></svg><span>Novedades <span id="unreadNoticesCount"></span></span></button>
 
       <button id="notificationsTabButton"
               class="tab"
               data-tab="notifications"
-              type="button">
-        Notificaciones <span id="unreadCount"></span>
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4l-2 4Zm5 3h4"/></svg><span>Notificaciones <span id="unreadCount"></span></span></button>
 
       <button id="attentionTabButton"
               class="tab"
               data-tab="attention"
-              type="button">
-        Atención
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Atención</span></button>
 
       <button id="dataUpdateTabButton"
               class="tab"
               data-tab="dataUpdate"
-              type="button">
-        Actualización de datos
-      </button>
+              type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h4"/></svg><span>Actualización de datos</span></button>
 
     </div>
 
@@ -829,8 +828,8 @@ button{
 
     <!-- CALIFICACIONES -->
     <div id="gradesTab" class="hidden">
-      <h3 class="history-title">Calificaciones</h3>
-      <div class="grade-intro">Consulta los resultados registrados por los docentes. Cuando una calificación aún no esté disponible se mostrará <strong>Pendiente</strong>.</div>
+      <h3 class="history-title">Progreso académico</h3>
+      <div class="grade-intro">Cada aprendizaje cuenta, cada esfuerzo importa. Consulta el desempeño por trimestre y las calificaciones en el detalle académico.</div>
       <div id="gradesList"></div>
       <div id="specialGrades"></div>
     </div>
@@ -885,6 +884,7 @@ button{
 
 </section>
 
+<div class="premium-footer">UEBRA Familia · Aprendemos juntos</div>
 </main>
 </div>
 
@@ -1495,11 +1495,12 @@ document.querySelectorAll(".tab")
 
 function activateTab(tab){
  document.getElementById("calendarTab").classList.toggle("hidden",tab!=="calendar");
- requestAnimationFrame(()=>{const panel=document.getElementById(tab+"Tab");if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:"start",behavior:"instant"})}});
+ requestAnimationFrame(()=>{const panel=document.getElementById(tab+"Tab");if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});}});
 
   document.querySelectorAll(".tab")
   .forEach(b=>{
 
+    b.setAttribute("aria-pressed",String(b.dataset.tab===tab));
     b.classList.toggle(
       "active",
       b.dataset.tab===tab
@@ -2147,111 +2148,58 @@ function renderSubjectDetail(subject,items,projects){
   return html;
 }
 
-async function loadGrades(){
-  if(!currentStudent) return;
-  const list=document.getElementById("gradesList");
-  const special=document.getElementById("specialGrades");
-  list.innerHTML=`<div class="loading">Cargando calificaciones...</div>`;
-  special.innerHTML="";
-
-  const [academicRes,specialRes,itemsRes,projectRes]=await Promise.all([
-    db.rpc("family_student_grades",{p_student_id:currentStudent.id}),
-    db.rpc("family_student_special_grades",{p_student_id:currentStudent.id}),
-    db.rpc("family_student_grade_items",{p_student_id:currentStudent.id}),
-    db.rpc("family_student_project_detail",{p_student_id:currentStudent.id})
-  ]);
-
-  if(academicRes.error){
-    console.error(academicRes.error);
-    list.innerHTML=`<div class="empty-state">No fue posible consultar las calificaciones.</div>`;
-    return;
-  }
-
-  if(itemsRes.error) console.error(itemsRes.error);
-  if(projectRes.error) console.error(projectRes.error);
-  if(specialRes.error) console.error(specialRes.error);
-
-  const rows=academicRes.data || [];
-  const items=itemsRes.error ? [] : (itemsRes.data || []);
-  const projects=projectRes.error ? [] : (projectRes.data || []);
-  const sp=specialRes.error ? null : ((specialRes.data || [])[0] || null);
-
-  const cards=[];
-
-  rows.forEach((r,index)=>{
-    const detailId=`grade-detail-${index}`;
-    cards.push(`
-      <div class="grade-card">
-        <div class="grade-card-head">
-          <div class="grade-subject">${escapeHtml(r.asignatura || "Asignatura")}</div>
-          <button class="grade-detail-button" type="button" data-detail-target="${detailId}" aria-expanded="false">Ver detalle</button>
-        </div>
-        <div class="grade-grid" style="margin-top:11px">
-          ${gradeBox("T1",r.trimestre_1)}
-          ${gradeBox("T2",r.trimestre_2)}
-          ${gradeBox("T3",r.trimestre_3)}
-          ${gradeBox("PAL",r.pal)}
-        </div>
-        <div id="${detailId}" class="grade-detail hidden">
-          ${renderSubjectDetail(r,items,projects)}
-        </div>
-      </div>`);
-  });
-
-  // Áreas cualitativas/especiales se integran en la misma lista.
-  if(sp && sp.aplica_animacion){
-    cards.push(`<div class="grade-card">
-      <div class="grade-card-head"><div class="grade-subject">📚 Animación a la Lectura</div></div>
-      <div class="special-grid" style="margin-top:11px">
-        ${gradeBox("T1",sp.animacion_t1)}
-        ${gradeBox("T2",sp.animacion_t2)}
-        ${gradeBox("T3",sp.animacion_t3)}
-      </div>
-    </div>`);
-  }
-
-  if(sp && sp.aplica_ovp){
-    cards.push(`<div class="grade-card">
-      <div class="grade-card-head"><div class="grade-subject">🧭 Orientación Vocacional y Profesional (OVP)</div></div>
-      <div class="special-grid" style="margin-top:11px">
-        ${gradeBox("T1",sp.ovp_t1)}
-        ${gradeBox("T2",sp.ovp_t2)}
-        ${gradeBox("T3",sp.ovp_t3)}
-      </div>
-    </div>`);
-  }
-
-  if(sp && sp.aplica_comportamiento){
-    const b=(label,value)=>`<div class="grade-box"><span class="grade-box-label">${label}</span><span class="grade-value behavior-value">${escapeHtml(value || "Pendiente")}</span></div>`;
-    cards.push(`<div class="grade-card">
-      <div class="grade-card-head"><div class="grade-subject">🤝 Comportamiento</div></div>
-      <div class="special-grid" style="margin-top:11px">
-        ${b("T1",sp.comportamiento_t1)}
-        ${b("T2",sp.comportamiento_t2)}
-        ${b("T3",sp.comportamiento_t3)}
-      </div>
-    </div>`);
-  }
-
-  if(!cards.length){
-    list.innerHTML=`<div class="empty-state">Todavía no existen asignaturas o evaluaciones disponibles para este estudiante.</div>`;
-    return;
-  }
-
-  list.innerHTML=`<div class="grade-list">${cards.join("")}</div>`;
-
-  list.querySelectorAll(".grade-detail-button").forEach(button=>{
-    button.addEventListener("click",()=>{
-      const detail=document.getElementById(button.dataset.detailTarget);
-      if(!detail) return;
-      const opening=detail.classList.contains("hidden");
-      detail.classList.toggle("hidden",!opening);
-      button.textContent=opening ? "Ocultar detalle" : "Ver detalle";
-      button.setAttribute("aria-expanded",opening ? "true" : "false");
-    });
-  });
+const progressLevels=[
+  {label:"Domina los aprendizajes",color:"#15803d",message:"¡Excelente trabajo! Sigue así."},
+  {label:"Alcanza los aprendizajes",color:"#2563eb",message:"¡Vas por buen camino!"},
+  {label:"Próximo a alcanzar los aprendizajes",color:"#a16207",message:"Con esfuerzo y apoyo puedes mejorar."},
+  {label:"No alcanza los aprendizajes",color:"#b91c1c",message:"Cada día es una oportunidad para aprender."},
+  {label:"Pendiente de evaluación",color:"#64748b",message:"Aún no hay una calificación disponible."}
+];
+function progressLevel(value){
+  if(value==null || String(value).trim()==="") return 4;
+  const n=Number(value); if(!Number.isFinite(n)||n<0||n>10)return 4;
+  return n>=9?0:n>=7?1:n>4?2:3;
 }
-
+function progressFace(k){
+  const c=progressLevels[k].color;
+  const eyes='<circle cx="34" cy="43" r="3.5"/><circle cx="66" cy="43" r="3.5"/>';
+  const mouth=["M32 65 Q50 87 68 65 Z","M29 59 Q50 86 71 59","M36 65 Q50 62 64 65","M34 72 Q50 52 66 72","M40 65 L60 65"][k];
+  return `<svg class="progress-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2.5" ${k===4?'stroke-dasharray="5 4"':''}/><g fill="${c}">${eyes}</g><g stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round">${k===0?'<circle cx="34" cy="43" r="15"/><circle cx="66" cy="43" r="15"/><path d="M49 42 L51 42 M12 35 L19 40 M81 40 L88 35"/>':k===3?'<path d="M26 35 Q33 34 41 27 M59 27 Q67 34 74 35"/>':k===2?'<path d="M26 32 Q34 28 42 32 M58 32 Q66 28 74 32"/>':''}<path d="${mouth}"/></g></svg>`;
+}
+let gradeRequest=0;
+async function loadGrades(){
+  if(!currentStudent)return;
+  const studentId=currentStudent.id, request=++gradeRequest;
+  const list=document.getElementById("gradesList"), special=document.getElementById("specialGrades");
+  list.innerHTML='<div class="loading">Cargando progreso académico...</div>';special.innerHTML="";
+  try{
+  const [academicRes,specialRes,itemsRes,projectRes]=await Promise.all([
+    db.rpc("family_student_grades",{p_student_id:studentId}),
+    db.rpc("family_student_special_grades",{p_student_id:studentId}),
+    db.rpc("family_student_grade_items",{p_student_id:studentId}),
+    db.rpc("family_student_project_detail",{p_student_id:studentId})
+  ]);
+  if(request!==gradeRequest||currentStudent?.id!==studentId)return;
+  if(academicRes.error)throw academicRes.error;
+  const rows=academicRes.data||[],items=itemsRes.error?[]:itemsRes.data||[],projects=projectRes.error?[]:projectRes.data||[];
+  const sp=specialRes.error?null:(specialRes.data||[])[0];
+  function render(t){
+    const counts=[0,0,0,0,0], low=[];
+    const cards=rows.map(r=>{
+      const k=progressLevel(r['trimestre_'+t]), level=progressLevels[k];counts[k]++;
+      if(k===2||k===3)low.push(r.asignatura||'Asignatura');
+      return `<div class="grade-card"><div class="grade-subject">${escapeHtml(r.asignatura||'Asignatura')}</div><div class="progress-level">${progressFace(k)}<div><strong style="color:${level.color}">${level.label}</strong><small>${level.message}</small></div></div><details class="progress-detail"><summary>Consultar calificaciones y detalle académico</summary><div class="grade-grid">${gradeBox('T1',r.trimestre_1)}${gradeBox('T2',r.trimestre_2)}${gradeBox('T3',r.trimestre_3)}${gradeBox('PAL',r.pal)}</div>${itemsRes.error||projectRes.error?'<p>No se pudo cargar parte del detalle académico.</p>':''}<div class="grade-detail">${renderSubjectDetail(r,items,projects)}</div></details></div>`;
+    });
+    if(sp){for(const [flag,prefix,label] of [['aplica_animacion','animacion','Animación a la Lectura'],['aplica_ovp','ovp','Orientación Vocacional y Profesional (OVP)'],['aplica_comportamiento','comportamiento','Comportamiento']]){
+      if(sp[flag])cards.push(`<div class="grade-card"><div class="grade-subject">${label}</div><div class="progress-special">${escapeHtml(gradeDisplay(sp[prefix+'_t'+t]))}</div></div>`);
+    }}
+    const alert=low.length?`<div class="progress-alert" role="status"><strong>⚠ Alerta de bajo rendimiento</strong><div>Su representado requiere acompañamiento en ${low.length} asignatura(s): ${low.map(escapeHtml).join(', ')}.</div><div>Se recomienda coordinar estrategias de refuerzo con los docentes.</div></div>`:rows.length&&counts[4]===0?'<div class="progress-alert" style="border-left-color:#15803d"><strong>¡Felicitaciones!</strong> Alcanza o domina los aprendizajes en todas las asignaturas académicas.</div>':'<div class="progress-alert" style="border-left-color:#64748b">Hay información pendiente de evaluación o aún no disponible.</div>';
+    list.innerHTML=`<div class="progress-periods" role="group" aria-label="Trimestre">${[1,2,3].map(n=>`<button type="button" data-period="${n}" aria-pressed="${n===t}">Trimestre ${n}</button>`).join('')}</div>${alert}<div class="progress-summary">${progressLevels.map((l,i)=>`<div><strong style="color:${l.color}">${counts[i]}</strong>${l.label}</div>`).join('')}</div><div class="grade-list">${cards.join('')||'<div class="empty-state">No existen evaluaciones disponibles.</div>'}</div>${specialRes.error?'<p>No fue posible consultar las evaluaciones especiales.</p>':''}`;
+    list.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>render(Number(b.dataset.period))));
+  }
+  render(1);
+  }catch(e){if(request===gradeRequest&&currentStudent?.id===studentId){console.error(e);list.innerHTML='<div class="empty-state">No fue posible consultar el progreso académico. Intente nuevamente.</div>';}}
+}
 
 // ASISTENCIA
 
