@@ -597,7 +597,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style><link rel="stylesheet" href="./connect.css?v=66">
 <link rel="stylesheet" href="./signature.css?v=67.1">
-<link rel="stylesheet" href="./magic-seasons.css?v=1">
+<link rel="stylesheet" href="./magic-seasons.css?v=2.0">
 </head>
 
 <body>
@@ -741,7 +741,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
     </h3>
 
     <div id="studentList" class="student-list"></div>
-    <section class="signature-support"><h3>Estamos contigo</h3><p>Encuentre orientación y los canales de seguimiento de sus representados.</p><div class="signature-links"><button type="button" data-signature="attention">Atención de docentes</button><button type="button" data-signature="grades">Acompañamiento académico</button><button type="button" data-signature="calendar">Agenda institucional</button><button type="button" data-signature="news">Vive UEBRA+ · Comunicados</button></div></section>
+    <section class="signature-support"><h3>Estamos contigo</h3><p>Encuentre orientación y los canales de seguimiento de sus representados.</p><div class="signature-links"><button type="button" data-signature="attention">Atención de docentes</button><button type="button" data-signature="grades">Acompañamiento académico</button><button type="button" data-signature="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/></svg>Agenda institucional</button><button type="button" data-signature="news">Vive UEBRA+ · Comunicados</button></div></section>
 
   </div>
 
@@ -882,7 +882,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
   <button id="pushButton" class="push-button hidden" type="button">🔔 Activar notificaciones</button>
   <div id="pushStatus" class="push-status hidden"></div>
 
-  <nav id="signatureNav" class="signature-nav hidden" aria-label="Navegación familiar"><button type="button" data-signature="home">Inicio</button><button type="button" data-signature="calendar">Agenda</button><button type="button" data-signature="notifications">Avisos</button><button type="button" data-signature="help">Ayuda</button></nav>
+  <nav id="signatureNav" class="signature-nav hidden" aria-label="Navegación familiar"><button type="button" data-signature="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg>Inicio</button><button type="button" data-signature="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/></svg>Agenda</button><button type="button" data-signature="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg>Avisos</button><button type="button" data-signature="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 2 M12 17h.01"/></svg>Ayuda</button></nav>
   <button id="logoutButton"
           class="secondary"
           type="button">
@@ -2945,5 +2945,5 @@ async function loadInstitutionalCalendar(){
 const calendarPanel=document.createElement('section');calendarPanel.id='calendarTab';calendarPanel.className='hidden';
 calendarPanel.innerHTML=`<h2>Calendario institucional</h2><p>Próximas fechas institucionales para la jornada de este representado.</p><div id="calendarList" role="status" aria-live="polite"></div>`;
 document.getElementById('studentView').appendChild(calendarPanel);
-</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.1"></script><script src="./magic-seasons.js?v=1"></script></body>
+</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.1"></script><script src="./magic-seasons.js?v=2.0"></script></body>
 </html>
