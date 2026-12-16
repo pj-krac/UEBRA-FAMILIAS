@@ -596,6 +596,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 @media(max-width:680px){.page{padding:12px 8px}.card{padding:20px 15px;margin:0;border-radius:21px}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}.tab{font-size:12px;min-height:72px}.grade-list{grid-template-columns:1fr}.progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-summary div:last-child{grid-column:1/-1}.student-header{padding:18px}.student-header h2{font-size:20px}.family-header{padding:14px}.family-header h2{font-size:20px}.grade-card{padding:15px}.progress-periods button{font-size:12px}.grade-detail-row{gap:6px}.brand h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style><link rel="stylesheet" href="./connect.css?v=66">
+<link rel="stylesheet" href="./signature.css?v=67.1">
 </head>
 
 <body>
@@ -611,12 +612,12 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
          alt="Escudo UEBRA"
          class="institution-logo">
 
-    <div class="premium-kicker">Portal de familias</div>
+    <div class="premium-kicker">Signature Edition · Portal de familias</div>
     <h1>UEBRA<span style="color:#2563eb">+</span> Familias</h1>
 
     <p class="subtitle">
       Unidad Educativa Benjamín Ramírez Arteaga
-    </p>
+    </p><p class="signature-motto">Educamos con excelencia, acompañamos con compromiso.</p>
   </div>
 
   <form id="loginForm">
@@ -673,6 +674,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 
     <div id="familyName" class="family-name"></div>
     <div id="familyDocument" class="family-document"></div>
+    <p class="signature-label">Signature Edition</p><p class="signature-motto">Gracias por formar parte de nuestra comunidad educativa. Juntos acompañamos cada paso de su aprendizaje.</p>
 
   </div>
 
@@ -732,11 +734,13 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
   <!-- REPRESENTADOS -->
   <div id="representativesView" class="hidden">
 
+    <div class="signature-stats"><div class="signature-stat"><strong id="sigCount">—</strong>Representados</div><div class="signature-stat"><strong id="sigAlerts">—</strong>Avisos nuevos</div></div>
     <h3 class="section-title">
       Mis representados
     </h3>
 
     <div id="studentList" class="student-list"></div>
+    <section class="signature-support"><h3>Estamos contigo</h3><p>Encuentre orientación y los canales de seguimiento de sus representados.</p><div class="signature-links"><button type="button" data-signature="attention">Atención de docentes</button><button type="button" data-signature="grades">Acompañamiento académico</button><button type="button" data-signature="calendar">Agenda institucional</button><button type="button" data-signature="news">Vive UEBRA+ · Comunicados</button></div></section>
 
   </div>
 
@@ -877,6 +881,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
   <button id="pushButton" class="push-button hidden" type="button">🔔 Activar notificaciones</button>
   <div id="pushStatus" class="push-status hidden"></div>
 
+  <nav id="signatureNav" class="signature-nav hidden" aria-label="Navegación familiar"><button type="button" data-signature="home">Inicio</button><button type="button" data-signature="calendar">Agenda</button><button type="button" data-signature="notifications">Avisos</button><button type="button" data-signature="help">Ayuda</button></nav>
   <button id="logoutButton"
           class="secondary"
           type="button">
@@ -885,7 +890,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 
 </section>
 
-<div class="premium-footer">UEBRA Familia · Aprendemos juntos</div>
+<div class="premium-footer">UEBRA+ Familias · Signature Edition · Excelencia que nos une</div>
 </main>
 </div>
 
@@ -1360,7 +1365,7 @@ async function loadStudents(){
 
     button.innerHTML=`
 
-      <div class="student-icon">🎓</div>
+      <div class="student-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg></div>
 
       <div class="student-info">
 
@@ -2939,5 +2944,5 @@ async function loadInstitutionalCalendar(){
 const calendarPanel=document.createElement('section');calendarPanel.id='calendarTab';calendarPanel.className='hidden';
 calendarPanel.innerHTML=`<h2>Calendario institucional</h2><p>Próximas fechas institucionales para la jornada de este representado.</p><div id="calendarList" role="status" aria-live="polite"></div>`;
 document.getElementById('studentView').appendChild(calendarPanel);
-</script><script src="./connect.js?v=66"></script></body>
+</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.1"></script></body>
 </html>
