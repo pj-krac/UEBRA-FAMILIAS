@@ -276,6 +276,8 @@ button{
   font-weight:800;
 }
 
+.student-alerts.pending{background:#edf1f6;color:#41566f}
+
 .student-alerts.none{
   background:#dcfce7;
   color:#166534;
@@ -891,7 +893,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 
 </section>
 
-<div class="premium-footer">UEBRA+ Familias · Signature Edition · Excelencia que nos une</div>
+<div class="premium-footer">UEBRA+ Familias · Signature Edition · Excelencia que nos une · R2</div>
 </main>
 </div>
 
@@ -1253,102 +1255,113 @@ document.getElementById("changePasswordForm")
 
 // REPRESENTADOS
 
+let studentListRequest=0;
+
+// Las consultas opcionales no deben bloquear la lista de representados.
+async function familyReadWithTimeout(query,ms=12000){
+  let timer;
+  try{
+    return await Promise.race([
+      Promise.resolve(query),
+      new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(new Error("Tiempo de consulta agotado")),ms);
+      })
+    ]);
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
 async function loadStudents(){
+  const list=document.getElementById("studentList");
+  const family=currentFamily;
+  const request=++studentListRequest;
+  const valid=()=>request===studentListRequest &&
+    currentFamily===family && !!family && !family.must_change_password &&
+    !familyView.classList.contains("hidden");
 
-  const list =
-  document.getElementById("studentList");
+  list.replaceChildren();
+  list.dataset.alertState="pending";
+  if(!valid()) return;
 
-  list.innerHTML=
-  `<div class="loading">Cargando representados...</div>`;
+  function message(text,retry=false,replace=true){
+    if(!valid()) return;
+    if(replace) list.replaceChildren();
+    const panel=document.createElement("div");
+    panel.className="empty-state";
+    panel.setAttribute("role","status");
+    const label=document.createElement("div");
+    label.textContent=text;
+    panel.appendChild(label);
+    if(retry){
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="secondary";
+      button.textContent="Reintentar";
+      button.addEventListener("click",()=>loadStudents());
+      panel.appendChild(button);
+    }
+    list.appendChild(panel);
+  }
 
-
-  const {data,error}=
-  await db
-  .from("student_family")
-  .select(`
-    parentesco,
-    student_id,
-    students(
-      id,
-      nombre,
-      cedula,
-      estado,
-      course_id,
-      courses(
-        id,
-        nombre,
-        jornada
-      )
-    )
-  `)
-  .eq("family_member_id",currentFamily.id)
-  .eq("es_representante",true)
-  .eq("activo",true);
-
-
-  if(error){
-
-    console.error(error);
-
-    list.innerHTML=
-    `<div class="empty-state">
-      No fue posible cargar los representados.
-    </div>`;
-
+  message("Cargando representados…");
+  let rows;
+  try{
+    const links=await familyReadWithTimeout(db.from("student_family")
+      .select("parentesco,student_id")
+      .eq("family_member_id",family.id)
+      .eq("es_representante",true)
+      .eq("activo",true));
+    if(!valid()) return;
+    if(links.error) throw links.error;
+    if(!Array.isArray(links.data)) throw new Error("Respuesta de vínculos inválida");
+    rows=links.data;
+  }catch(error){
+    if(!valid()) return;
+    console.warn("UEBRA Familias: consulta de vínculos no disponible",error?.code||"TEMPORAL");
+    list.dataset.alertState="unavailable";
+    message("No fue posible consultar los vínculos de esta cuenta. Intente nuevamente. (FAM-01)",true);
     return;
   }
 
-
-  if(!data?.length){
-
-    list.innerHTML=
-    `<div class="empty-state">
-      No existen estudiantes vinculados a esta cuenta.
-    </div>`;
-
+  if(!rows.length){
+    list.dataset.alertState="ready";
+    message("No hay vínculos de representación disponibles para esta sesión. Si ya están registrados, contacte con la institución. (FAM-02)",true);
     return;
   }
 
+  let students;
+  try{
+    // Solo consultar IDs de vínculos activos devueltos para la cuenta actual.
+    // Las políticas de acceso de students siguen aplicándose a esta consulta.
+    const ids=[...new Set(rows.map(row=>row.student_id).filter(Boolean))];
+    if(!ids.length) throw new Error("Vínculos sin estudiante");
+    const result=await familyReadWithTimeout(db.from("students")
+      .select("id,nombre,cedula,estado,course_id,courses(id,nombre,jornada)")
+      .in("id",ids));
+    if(!valid()) return;
+    if(result.error) throw result.error;
+    if(!Array.isArray(result.data)) throw new Error("Respuesta de estudiantes inválida");
+    students=new Map(result.data.map(student=>[student.id,student]));
+  }catch(error){
+    if(!valid()) return;
+    console.warn("UEBRA Familias: consulta de estudiantes no disponible",error?.code||"TEMPORAL");
+    list.dataset.alertState="unavailable";
+    message("Se encontraron vínculos, pero no fue posible consultar los representados. (FAM-03)",true);
+    return;
+  }
 
-  list.innerHTML="";
+  const visibleRows=rows.map(row=>({...row,students:students.get(row.student_id)}))
+    .filter(row=>row.students);
+  if(!visibleRows.length){
+    list.dataset.alertState="unavailable";
+    message("Su vínculo está registrado, pero los datos del estudiante no están disponibles para esta sesión. Contacte con la institución. (FAM-04)",true);
+    return;
+  }
 
-
-  const {data:unreadRows,error:unreadError}=
-  await db
-  .from("family_notifications")
-  .select("student_id")
-  .eq("family_member_id",currentFamily.id)
-  .eq("leida",false);
-
-  if(unreadError)
-    console.error(unreadError);
-
-  const {data:pendingNotices,error:pendingNoticesError}=
-  await db.rpc("novedades_pendientes_familia");
-
-  if(pendingNoticesError)
-    console.error(pendingNoticesError);
-
-  const unreadByStudent={};
-
-  (unreadRows || []).forEach(row=>{
-    if(!row.student_id) return;
-
-    unreadByStudent[row.student_id]=
-      (unreadByStudent[row.student_id] || 0)+1;
-  });
-
-  (pendingNotices || []).forEach(row=>{
-    if(!row.student_id) return;
-
-    unreadByStudent[row.student_id]=
-      (unreadByStudent[row.student_id] || 0)+1;
-  });
-
-
-  data.forEach(row=>{
-
-    if(!row.students) return;
+  list.replaceChildren();
+  const alerts=new Map();
+  visibleRows.forEach(row=>{
 
     const s=row.students;
 
@@ -1383,19 +1396,7 @@ async function loadStudents(){
           ${escapeHtml(row.parentesco || "Representante")}
         </div>
 
-        ${
-          (unreadByStudent[s.id] || 0) > 0
-          ? `<div class="student-alerts">
-               🔔 ${unreadByStudent[s.id]} ${
-                 unreadByStudent[s.id] === 1
-                 ? "aviso nuevo"
-                 : "avisos nuevos"
-               }
-             </div>`
-          : `<div class="student-alerts none">
-               ✓ Sin avisos nuevos
-             </div>`
-        }
+        <div class="student-alerts pending">Consultando avisos…</div>
 
       </div>
 
@@ -1414,10 +1415,54 @@ async function loadStudents(){
     });
 
 
+    alerts.set(s.id,button.querySelector(".student-alerts"));
     list.appendChild(button);
-
   });
 
+  if(visibleRows.length<rows.length){
+    message("Algunos vínculos no están disponibles para esta sesión. (FAM-04)",true,false);
+  }
+
+  // Las tarjetas quedan disponibles antes de consultar los avisos.
+  void (async()=>{
+    try{
+      const responses=await Promise.allSettled([
+        familyReadWithTimeout(db.from("family_notifications")
+          .select("student_id").eq("family_member_id",family.id).eq("leida",false)),
+        familyReadWithTimeout(db.rpc("novedades_pendientes_familia"))
+      ]);
+      if(!valid()) return;
+      const counts=new Map();
+      let complete=true;
+      for(const response of responses){
+        if(response.status!=="fulfilled" || response.value.error ||
+           !Array.isArray(response.value.data)){
+          complete=false;
+          continue;
+        }
+        for(const row of response.value.data){
+          if(alerts.has(row.student_id)){
+            counts.set(row.student_id,(counts.get(row.student_id)||0)+1);
+          }
+        }
+      }
+      for(const [id,badge] of alerts){
+        const count=counts.get(id)||0;
+        badge.className="student-alerts"+(complete && !count?" none":!complete?" pending":"");
+        badge.textContent=complete
+          ? (count ? `🔔 ${count} ${count===1?"aviso nuevo":"avisos nuevos"}` : "✓ Sin avisos nuevos")
+          : (count ? `🔔 ${count} ${count===1?"aviso confirmado":"avisos confirmados"} · consulta parcial` : "Avisos no disponibles");
+      }
+      list.dataset.alertState=complete && visibleRows.length===rows.length?"ready":"unavailable";
+    }catch{
+      if(!valid()) return;
+      for(const badge of alerts.values()){
+        badge.className="student-alerts pending";
+        badge.textContent="Avisos no disponibles";
+      }
+      list.dataset.alertState="unavailable";
+    }
+  })();
 }
 
 
@@ -2880,6 +2925,8 @@ document.getElementById("logoutButton")
 
   currentFamily=null;
   currentStudent=null;
+  studentListRequest++;
+  document.getElementById("studentList").replaceChildren();
 
   const unreadCount=
   document.getElementById("unreadCount");
@@ -2945,5 +2992,5 @@ async function loadInstitutionalCalendar(){
 const calendarPanel=document.createElement('section');calendarPanel.id='calendarTab';calendarPanel.className='hidden';
 calendarPanel.innerHTML=`<h2>Calendario institucional</h2><p>Próximas fechas institucionales para la jornada de este representado.</p><div id="calendarList" role="status" aria-live="polite"></div>`;
 document.getElementById('studentView').appendChild(calendarPanel);
-</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.1"></script><script src="./magic-seasons.js?v=2.0"></script></body>
+</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.2-representados"></script><script src="./magic-seasons.js?v=2.0"></script></body>
 </html>
