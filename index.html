@@ -656,6 +656,19 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
     <div id="loginMessage" class="message"></div>
   </form>
 
+  <button type="button" id="openRecovery" class="full" style="margin-top:12px;background:transparent;color:#173e5c;border:1px solid #c7d3dd">¿Olvidaste tu contraseña?</button>
+  <form id="recoveryForm" class="hidden" style="margin-top:16px" autocomplete="off">
+    <h2>Recuperar acceso</h2>
+    <p>Solicita a la institución un código personal de recuperación. Dura 15 minutos y solo se utiliza una vez.</p>
+    <div class="field"><label for="recoveryDoc">Documento del representante</label><input id="recoveryDoc" autocomplete="username" required maxlength="30"></div>
+    <div class="field"><label for="recoveryCode">Código de seis dígitos</label><input id="recoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div>
+    <div class="field"><label for="recoveryPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="12" maxlength="64" required></div>
+    <div class="field"><label for="recoveryConfirm">Confirmar contraseña</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="64" required></div>
+    <button id="recoverySubmit" class="primary full" type="submit">Guardar nueva contraseña</button>
+    <button id="closeRecovery" type="button" class="full" style="margin-top:8px;background:transparent;color:#173e5c;border:1px solid #c7d3dd">Volver a ingresar</button>
+    <div id="recoveryMessage" class="message" role="status" aria-live="polite"></div>
+  </form>
+
   <div class="security-note">
     Acceso exclusivo para representantes autorizados.<br>
     La información estudiantil es de carácter confidencial.
@@ -991,6 +1004,35 @@ function formatDate(date){
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+
+// Recuperación sin apertura de sesión. El código nunca se guarda en el navegador.
+{
+ const byId=id=>document.getElementById(id);
+ const form=byId("recoveryForm"), login=byId("loginForm"), open=byId("openRecovery"), close=byId("closeRecovery"), submit=byId("recoverySubmit"), msg=byId("recoveryMessage");
+ let busy=false;
+ function leave(){
+  form.reset();clearMessage(msg);form.classList.add("hidden");login.classList.remove("hidden");open.classList.remove("hidden");byId("password").value="";
+ }
+ open.addEventListener("click",()=>{
+  form.reset();clearMessage(msg);clearMessage(byId("loginMessage"));
+  byId("recoveryDoc").value=byId("documento").value.trim();byId("password").value="";
+  login.classList.add("hidden");open.classList.add("hidden");form.classList.remove("hidden");byId("recoveryDoc").focus();
+ });
+ close.addEventListener("click",()=>{if(!busy)leave()});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(busy)return;clearMessage(msg);
+  const documento=byId("recoveryDoc").value.trim(),code=byId("recoveryCode").value.trim(),password=byId("recoveryPassword").value;
+  if(password!==byId("recoveryConfirm").value){showMessage(msg,"Las contraseñas no coinciden.");return}
+  if(password.trim().length<12||new TextEncoder().encode(password).length>64){showMessage(msg,"Elige al menos 12 caracteres (máximo 64 bytes).");return}
+  busy=true;submit.disabled=true;close.disabled=true;submit.textContent="Guardando…";
+  try{
+   const {data,error}=await db.functions.invoke("family-redeem-recovery",{body:{documento,code,password}});
+   if(error||!data?.ok){showMessage(msg,data?.error||"No fue posible completar la recuperación. Solicita asistencia.");return}
+   leave();byId("documento").value=documento;showMessage(byId("loginMessage"),"Contraseña actualizada. Ingresa con tu nueva contraseña.","success");byId("password").focus();
+  }catch{showMessage(msg,"No fue posible completar la recuperación. Solicita asistencia.")}
+  finally{byId("recoveryCode").value="";byId("recoveryPassword").value="";byId("recoveryConfirm").value="";busy=false;submit.disabled=false;close.disabled=false;submit.textContent="Guardar nueva contraseña"}
+ });
+}
 
 // LOGIN
 
