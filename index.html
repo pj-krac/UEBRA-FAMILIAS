@@ -893,7 +893,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 
 </section>
 
-<div class="premium-footer">UEBRA+ Familias · Signature Edition · Excelencia que nos une · R2</div>
+<div class="premium-footer">UEBRA+ Familias · Signature Edition · Excelencia que nos une · R3</div>
 </main>
 </div>
 
@@ -1264,12 +1264,17 @@ async function familyReadWithTimeout(query,ms=12000){
     return await Promise.race([
       Promise.resolve(query),
       new Promise((_,reject)=>{
-        timer=setTimeout(()=>reject(new Error("Tiempo de consulta agotado")),ms);
+        timer=setTimeout(()=>reject(Object.assign(new Error("Tiempo de consulta agotado"),{code:"TIMEOUT"})),ms);
       })
     ]);
   }finally{
     clearTimeout(timer);
   }
+}
+
+function familyReadCode(error){
+  const code=String(error?.code||"TEMPORAL").toUpperCase();
+  return /^[A-Z0-9_]{1,16}$/.test(code)?code:"TEMPORAL";
 }
 
 async function loadStudents(){
@@ -1318,9 +1323,9 @@ async function loadStudents(){
     rows=links.data;
   }catch(error){
     if(!valid()) return;
-    console.warn("UEBRA Familias: consulta de vínculos no disponible",error?.code||"TEMPORAL");
+    console.warn("UEBRA Familias: consulta de vínculos no disponible",familyReadCode(error));
     list.dataset.alertState="unavailable";
-    message("No fue posible consultar los vínculos de esta cuenta. Intente nuevamente. (FAM-01)",true);
+    message("No fue posible consultar los vínculos de esta cuenta. Intente nuevamente. (FAM-01 / "+familyReadCode(error)+")",true);
     return;
   }
 
@@ -1335,19 +1340,19 @@ async function loadStudents(){
     // Solo consultar IDs de vínculos activos devueltos para la cuenta actual.
     // Las políticas de acceso de students siguen aplicándose a esta consulta.
     const ids=[...new Set(rows.map(row=>row.student_id).filter(Boolean))];
-    if(!ids.length) throw new Error("Vínculos sin estudiante");
+    if(!ids.length) throw Object.assign(new Error("Vínculos sin estudiante"),{code:"INVALID"});
     const result=await familyReadWithTimeout(db.from("students")
-      .select("id,nombre,cedula,estado,course_id,courses(id,nombre,jornada)")
-      .in("id",ids));
+      .select("id,nombre,course_id")
+      .in("id",ids),20000);
     if(!valid()) return;
     if(result.error) throw result.error;
-    if(!Array.isArray(result.data)) throw new Error("Respuesta de estudiantes inválida");
+    if(!Array.isArray(result.data)) throw Object.assign(new Error("Respuesta de estudiantes inválida"),{code:"INVALID"});
     students=new Map(result.data.map(student=>[student.id,student]));
   }catch(error){
     if(!valid()) return;
-    console.warn("UEBRA Familias: consulta de estudiantes no disponible",error?.code||"TEMPORAL");
+    console.warn("UEBRA Familias: consulta de estudiantes no disponible",familyReadCode(error));
     list.dataset.alertState="unavailable";
-    message("Se encontraron vínculos, pero no fue posible consultar los representados. (FAM-03)",true);
+    message("Se encontraron vínculos, pero no fue posible consultar los representados. (FAM-03 / "+familyReadCode(error)+")",true);
     return;
   }
 
@@ -1361,16 +1366,12 @@ async function loadStudents(){
 
   list.replaceChildren();
   const alerts=new Map();
+  const courseLabels=new Map();
   visibleRows.forEach(row=>{
 
     const s=row.students;
 
-    const course=s.courses;
-
-    const courseText=course
-      ? `${course.nombre} · ${course.jornada}`
-      : "Curso no disponible";
-
+    const courseText=s.course_id?"Consultando curso…":"Curso no disponible";
 
     const button=document.createElement("button");
 
@@ -1387,7 +1388,7 @@ async function loadStudents(){
           ${escapeHtml(s.nombre)}
         </div>
 
-        <div class="student-meta">
+        <div class="student-meta student-course-label">
           ${escapeHtml(courseText)}
         </div>
 
@@ -1406,22 +1407,60 @@ async function loadStudents(){
 
     button.addEventListener("click",()=>{
 
+      if(!valid()) return;
       openStudent({
         ...s,
         parentesco:row.parentesco,
-        course
+        course:s.courses||null
       });
 
     });
 
 
     alerts.set(s.id,button.querySelector(".student-alerts"));
+    courseLabels.set(s.id,button.querySelector(".student-course-label"));
     list.appendChild(button);
   });
 
   if(visibleRows.length<rows.length){
     message("Algunos vínculos no están disponibles para esta sesión. (FAM-04)",true,false);
   }
+
+  // El curso es informativo: su consulta no puede bloquear la tarjeta.
+  void (async()=>{
+    const ids=[...new Set(visibleRows.map(row=>row.students.course_id).filter(Boolean))];
+    let courses=new Map();
+    let code=null;
+    if(ids.length){
+      try{
+        const result=await familyReadWithTimeout(db.from("courses")
+          .select("id,nombre,jornada").in("id",ids));
+        if(!valid()) return;
+        if(result.error) throw result.error;
+        if(!Array.isArray(result.data)) throw Object.assign(new Error("Respuesta inválida"),{code:"INVALID"});
+        courses=new Map(result.data.map(course=>[course.id,course]));
+      }catch(error){
+        if(!valid()) return;
+        code=familyReadCode(error);
+        console.warn("UEBRA Familias: curso no disponible",code);
+      }
+    }
+    if(!valid()) return;
+    for(const row of visibleRows){
+      const student=row.students;
+      const course=courses.get(student.course_id)||null;
+      student.courses=course;
+      const text=course?[course.nombre,course.jornada].filter(Boolean).join(" · "):
+        "Curso no disponible"+(code?" (FAM-05 / "+code+")":"");
+      const label=courseLabels.get(student.id);
+      if(label) label.textContent=text;
+      if(currentStudent?.id===student.id){
+        currentStudent.course=course;
+        const selectedCourse=document.getElementById("selectedStudentCourse");
+        if(selectedCourse)selectedCourse.textContent=text;
+      }
+    }
+  })();
 
   // Las tarjetas quedan disponibles antes de consultar los avisos.
   void (async()=>{
