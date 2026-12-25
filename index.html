@@ -600,7 +600,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 </style><link rel="stylesheet" href="./connect.css?v=66">
 <link rel="stylesheet" href="./signature.css?v=67.1">
 <link rel="stylesheet" href="./magic-seasons.css?v=2.0">
-</head>
+<link rel="stylesheet" href="./v742-solicitudes.css?v=7342"></head>
 
 <body>
 
@@ -659,7 +659,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
   <button type="button" id="openRecovery" class="full" style="margin-top:12px;background:transparent;color:#173e5c;border:1px solid #c7d3dd">¿Olvidaste tu contraseña?</button>
   <form id="recoveryForm" class="hidden" style="margin-top:16px" autocomplete="off">
     <h2>Recuperar acceso</h2>
-    <p>Solicita a la institución un código personal de recuperación. Dura 15 minutos y solo se utiliza una vez.</p>
+    <p>Solicita a la institución un código personal de recuperación. Dura 30 días y solo se utiliza una vez.</p>
     <div class="field"><label for="recoveryDoc">Documento del representante</label><input id="recoveryDoc" autocomplete="username" required maxlength="30"></div>
     <div class="field"><label for="recoveryCode">Código de seis dígitos</label><input id="recoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div>
     <div class="field"><label for="recoveryPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="12" maxlength="64" required></div>
@@ -793,7 +793,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
               data-tab="grades"
               type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5-9-5Zm4 3v6q5 4 10 0v-6m4-3v7"/></svg><span>Progreso académico</span></button>
 
-      <button id="noticesTabButton"
+      <button class="tab" data-tab="familyImprovement" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8m-8 4h5"/></svg><span>Solicitar mejora</span></button><button id="noticesTabButton"
               class="tab"
               data-tab="notices"
               type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Zm4 4h8m-8 4h5"/></svg><span>Novedades <span id="unreadNoticesCount"></span></span></button>
@@ -855,6 +855,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
       <div id="specialGrades"></div>
     </div>
 
+    <div id="familyImprovementTab" class="hidden"></div>
     <!-- NOVEDADES -->
     <div id="noticesTab" class="hidden">
 
@@ -1580,7 +1581,7 @@ async function openStudent(student){
 document.getElementById("backButton")
 .addEventListener("click",async()=>{
 
-  currentStudent=null;
+  currentStudent=null;window.F742?.clear();
 
   studentView.classList.add("hidden");
   representativesView.classList.remove("hidden");
@@ -1608,6 +1609,7 @@ document.querySelectorAll(".tab")
 
     if(tab==="grades")
       await loadGrades();
+    if(tab==="familyImprovement") await F742.open();
 
     if(tab==="notices")
       await loadNotices();
@@ -1627,6 +1629,8 @@ document.querySelectorAll(".tab")
 
 
 function activateTab(tab){
+ document.getElementById("familyImprovementTab").classList.toggle("hidden",tab!=="familyImprovement");
+ if(tab!=="familyImprovement")window.F742?.clear();
  document.getElementById("calendarTab").classList.toggle("hidden",tab!=="calendar");
  requestAnimationFrame(()=>{const panel=document.getElementById(tab+"Tab");if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});}});
 
@@ -3005,7 +3009,7 @@ document.getElementById("logoutButton")
   await db.auth.signOut();
 
   currentFamily=null;
-  currentStudent=null;
+  currentStudent=null;window.F742?.clear();
   studentListRequest++;
   document.getElementById("studentList").replaceChildren();
 
@@ -3073,5 +3077,5 @@ async function loadInstitutionalCalendar(){
 const calendarPanel=document.createElement('section');calendarPanel.id='calendarTab';calendarPanel.className='hidden';
 calendarPanel.innerHTML=`<h2>Calendario institucional</h2><p>Próximas fechas institucionales para la jornada de este representado.</p><div id="calendarList" role="status" aria-live="polite"></div>`;
 document.getElementById('studentView').appendChild(calendarPanel);
-</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.2-representados"></script><script src="./magic-seasons.js?v=2.0"></script></body>
+</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.2-representados"></script><script src="./magic-seasons.js?v=2.0"></script><script src="./v742-solicitudes.js?v=7342"></script></body>
 </html>
