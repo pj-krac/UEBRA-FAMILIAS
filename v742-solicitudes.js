@@ -9,12 +9,13 @@
  const date=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'—';
  const rpc=async(name,args)=>{const {data,error}=await db.rpc(name,args);if(error)throw Error(error.message||'No fue posible completar la solicitud.');return data;};
  function clear(){++run;host()?.replaceChildren();}
- async function open(term=2){
+ async function open(term=2,preferredTarget=null,fromGrades=false){
   const parent=host(),student=currentStudent?.id,family=currentFamily?.id,token=++run;
   if(!parent||!student||!family)return;
   const live=()=>token===run&&currentStudent?.id===student&&currentFamily?.id===family&&!parent.classList.contains('hidden');
-  parent.innerHTML='<div class="f742"><div class="f742-head"><h3>Solicitar mejora de calificaciones</h3><p>Seleccione la evaluación y envíe su solicitud al docente.</p></div><label>Trimestre<select id="f742Term"><option value="2">Segundo trimestre</option><option value="3">Tercer trimestre</option></select></label><div id="f742Form" role="status">Consultando evaluaciones…</div><h3>Mis solicitudes</h3><div id="f742List" role="status">Consultando…</div><button class="secondary" id="f742Refresh" type="button">Actualizar</button></div>';
-  const q=x=>parent.querySelector(x);q('#f742Term').value=String(term);q('#f742Term').onchange=()=>open(Number(q('#f742Term').value));q('#f742Refresh').onclick=()=>open(term);
+  parent.innerHTML='<div class="f742">'+(fromGrades?'<button type="button" class="secondary" id="f743BackToGrades">← Volver a notas</button>':'')+'<div class="f742-head"><h3>Solicitar mejora de calificaciones</h3><p>Seleccione la evaluación y envíe su solicitud al docente.</p></div><label>Trimestre<select id="f742Term"><option value="2">Segundo trimestre</option><option value="3">Tercer trimestre</option></select></label><div id="f742Form" role="status">Consultando evaluaciones…</div><h3>Mis solicitudes</h3><div id="f742List" role="status">Consultando…</div><button class="secondary" id="f742Refresh" type="button">Actualizar</button></div>';
+  const q=x=>parent.querySelector(x);q('#f742Term').value=String(term);q('#f742Term').onchange=()=>open(Number(q('#f742Term').value),null,fromGrades);q('#f742Refresh').onclick=()=>open(term,null,fromGrades);
+  if(fromGrades)q('#f743BackToGrades').onclick=()=>{if(!live())return;activateTab('grades');F743.open();document.getElementById('gradesTab')?.scrollIntoView({block:'start',behavior:'smooth'});};
   try{
    const [options,rows]=await Promise.all([rpc('v742_options',{p_student:student,p_term:term,p_family:true}),rpc('v742_list',{p_student:student,p_term:term,p_family:true})]);if(!live())return;
    const form=q('#f742Form'),list=q('#f742List');
@@ -26,8 +27,14 @@
     const refresh=()=>{const item=options.find(x=>x.target===target.value);q('#f742Kind').textContent=item?kind[item.naturaleza]+' · '+modes[item.modalidad]:'';btn.disabled=!item||!check.checked||!q('#f742Message').value.trim();};
     sub.onchange=()=>{target.innerHTML='<option value="">Seleccione evaluación…</option>'+options.filter(x=>x.asignatura===sub.value).map(x=>'<option value="'+esc(x.target)+'">P'+esc(x.parcial)+' · '+esc(x.actividad)+'</option>').join('');target.disabled=!sub.value;refresh();};
     target.onchange=refresh;check.onchange=refresh;q('#f742Message').oninput=refresh;
+    if(preferredTarget){
+     const chosen=options.find(x=>x.target===preferredTarget);
+     if(chosen){sub.value=chosen.asignatura;sub.onchange();target.value=chosen.target;refresh();}
+     else {q('#f742MessageStatus').textContent='Esta evaluación ya no está disponible para solicitar. Revise sus solicitudes o seleccione otra evaluación.';}
+    }
+
     btn.onclick=async()=>{if(!live()||btn.disabled)return;btn.disabled=true;const msg=q('#f742MessageStatus');msg.textContent='Enviando…';
-     try{const id=await rpc('v742_submit',{p_student:student,p_term:term,p_target:target.value,p_origin:'FAMILIA',p_message:q('#f742Message').value.trim(),p_received:null});if(!live())return;await open(term);if(currentStudent?.id===student&&currentFamily?.id===family&&!parent.classList.contains('hidden')){const notice=document.createElement('div');notice.className='f742-success';notice.setAttribute('role','status');notice.textContent='Solicitud enviada correctamente. Guarde esta referencia: '+id;parent.querySelector('.f742-head').after(notice);}}
+     try{const id=await rpc('v742_submit',{p_student:student,p_term:term,p_target:target.value,p_origin:'FAMILIA',p_message:q('#f742Message').value.trim(),p_received:null});if(!live())return;await open(term,null,fromGrades);if(currentStudent?.id===student&&currentFamily?.id===family&&!parent.classList.contains('hidden')){const notice=document.createElement('div');notice.className='f742-success';notice.setAttribute('role','status');notice.textContent='Solicitud enviada correctamente. Guarde esta referencia: '+id;parent.querySelector('.f742-head').after(notice);}}
      catch(e){if(live()){msg.textContent='No se pudo enviar. '+e.message;msg.className='f742-error';refresh();}}
     };
    }

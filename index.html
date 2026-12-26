@@ -600,7 +600,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 </style><link rel="stylesheet" href="./connect.css?v=66">
 <link rel="stylesheet" href="./signature.css?v=67.1">
 <link rel="stylesheet" href="./magic-seasons.css?v=2.0">
-<link rel="stylesheet" href="./v742-solicitudes.css?v=7342"></head>
+<link rel="stylesheet" href="./v742-solicitudes.css?v=7342"><link rel="stylesheet" href="./v743-parciales.css?v=7343"></head>
 
 <body>
 
@@ -850,7 +850,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
     <!-- CALIFICACIONES -->
     <div id="gradesTab" class="hidden">
       <h3 class="history-title">Progreso académico</h3>
-      <div class="grade-intro">Cada aprendizaje cuenta, cada esfuerzo importa. Consulta el desempeño por trimestre y las calificaciones en el detalle académico.</div>
+      <div class="grade-intro">Consulte las notas por parcial y el resultado del trimestre.</div>
       <div id="gradesList"></div>
       <div id="specialGrades"></div>
     </div>
@@ -1581,7 +1581,7 @@ async function openStudent(student){
 document.getElementById("backButton")
 .addEventListener("click",async()=>{
 
-  currentStudent=null;window.F742?.clear();
+  currentStudent=null;window.F742?.clear();window.F743?.clear();
 
   studentView.classList.add("hidden");
   representativesView.classList.remove("hidden");
@@ -1631,6 +1631,7 @@ document.querySelectorAll(".tab")
 function activateTab(tab){
  document.getElementById("familyImprovementTab").classList.toggle("hidden",tab!=="familyImprovement");
  if(tab!=="familyImprovement")window.F742?.clear();
+ if(tab!=="grades")window.F743?.clear();
  document.getElementById("calendarTab").classList.toggle("hidden",tab!=="calendar");
  requestAnimationFrame(()=>{const panel=document.getElementById(tab+"Tab");if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});}});
 
@@ -2304,17 +2305,19 @@ function progressFace(k){
   return `<svg class="progress-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2.5" ${k===4?'stroke-dasharray="5 4"':''}/><g fill="${c}">${eyes}</g><g stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round">${k===0?'<circle cx="34" cy="43" r="15"/><circle cx="66" cy="43" r="15"/><path d="M49 42 L51 42 M12 35 L19 40 M81 40 L88 35"/>':k===3?'<path d="M26 35 Q33 34 41 27 M59 27 Q67 34 74 35"/>':k===2?'<path d="M26 32 Q34 28 42 32 M58 32 Q66 28 74 32"/>':''}<path d="${mouth}"/></g></svg>`;
 }
 let gradeRequest=0;
-async function loadGrades(){
-  if(!currentStudent)return;
-  const studentId=currentStudent.id, request=++gradeRequest;
-  const list=document.getElementById("gradesList"), special=document.getElementById("specialGrades");
+async function loadGrades(){window.F743?.open();}
+async function loadGradeSummary(t,list){
+  if(!currentStudent||!list)return;
+  const studentId=currentStudent.id, familyId=currentFamily?.id, request=++gradeRequest;
+  const live=()=>request===gradeRequest&&currentStudent?.id===studentId&&currentFamily?.id===familyId&&list.isConnected;
+  const special=document.getElementById("specialGrades");
   list.innerHTML='<div class="loading">Cargando progreso académico...</div>';special.innerHTML="";
   try{
   const [academicRes,specialRes]=await Promise.all([
     db.rpc("family_student_grades",{p_student_id:studentId}),
     db.rpc("family_student_special_grades",{p_student_id:studentId})
   ]);
-  if(request!==gradeRequest||currentStudent?.id!==studentId)return;
+  if(!live())return;
   if(academicRes.error)throw academicRes.error;
   const rows=academicRes.data||[];
   if(specialRes.error)console.error("Evaluaciones especiales:",specialRes.error);
@@ -2333,12 +2336,11 @@ async function loadGrades(){
       if(sp.aplica_comportamiento)formation.push(`<div class="grade-card"><div class="grade-subject">Acompañamiento Integral · Comportamiento</div><div class="progress-special">${escapeHtml(sp['comportamiento_t'+t]||'Pendiente de evaluación')}</div></div>`);
     }
     const alert=low.length?`<div class="progress-alert" role="status"><strong>⚠ Alerta de bajo rendimiento</strong><div>Su representado requiere acompañamiento en ${low.length} asignatura(s): ${low.map(escapeHtml).join(', ')}.</div><div>Se recomienda coordinar estrategias de refuerzo con los docentes.</div></div>`:rows.length&&counts[4]===0?'<div class="progress-alert" style="border-left-color:#15803d"><strong>¡Felicitaciones!</strong> Alcanza o domina los aprendizajes en todas las asignaturas académicas.</div>':'<div class="progress-alert" style="border-left-color:#64748b">Hay información pendiente de evaluación o aún no disponible.</div>';
-    list.innerHTML=`<div class="progress-periods" role="group" aria-label="Trimestre">${[1,2,3].map(n=>`<button type="button" data-period="${n}" aria-pressed="${n===t}">Trimestre ${n}</button>`).join('')}</div>${alert}<div class="progress-summary">${progressLevels.map((l,i)=>`<div><strong style="color:${l.color}">${counts[i]}</strong>${l.label}</div>`).join('')}</div><div class="grade-list">${cards.join('')||'<div class="empty-state">No existen evaluaciones disponibles.</div>'}</div>${formation.length?'<h3>Formación integral</h3><div class="grade-list">'+formation.join('')+'</div>':''}${specialRes.error?'<p role="status">Formación integral: información temporalmente no disponible. <button type="button" id="retrySpecial">Reintentar</button></p>':''}`;
-    list.querySelector('#retrySpecial')?.addEventListener('click',loadGrades);
-    list.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>render(Number(b.dataset.period))));
+    list.innerHTML=`${alert}<div class="progress-summary">${progressLevels.map((l,i)=>`<div><strong style="color:${l.color}">${counts[i]}</strong>${l.label}</div>`).join('')}</div><div class="grade-list">${cards.join('')||'<div class="empty-state">No existen evaluaciones disponibles.</div>'}</div>${formation.length?'<h3>Formación integral</h3><div class="grade-list">'+formation.join('')+'</div>':''}${specialRes.error?'<p role="status">Formación integral: información temporalmente no disponible. <button type="button" id="retrySpecial">Reintentar</button></p>':''}`;
+    list.querySelector('#retrySpecial')?.addEventListener('click',()=>loadGradeSummary(t,list));
   }
-  render(1);
-  }catch(e){if(request===gradeRequest&&currentStudent?.id===studentId){console.error(e);list.innerHTML='<div class="empty-state">No fue posible consultar el progreso académico. Intente nuevamente.</div>';}}
+  render(t);
+  }catch(e){if(live()){console.error(e);list.innerHTML='<div class="empty-state">No fue posible consultar el progreso académico. Intente nuevamente.</div>';}}
 }
 
 // ASISTENCIA
@@ -3009,7 +3011,7 @@ document.getElementById("logoutButton")
   await db.auth.signOut();
 
   currentFamily=null;
-  currentStudent=null;window.F742?.clear();
+  currentStudent=null;window.F742?.clear();window.F743?.clear();
   studentListRequest++;
   document.getElementById("studentList").replaceChildren();
 
@@ -3077,5 +3079,5 @@ async function loadInstitutionalCalendar(){
 const calendarPanel=document.createElement('section');calendarPanel.id='calendarTab';calendarPanel.className='hidden';
 calendarPanel.innerHTML=`<h2>Calendario institucional</h2><p>Próximas fechas institucionales para la jornada de este representado.</p><div id="calendarList" role="status" aria-live="polite"></div>`;
 document.getElementById('studentView').appendChild(calendarPanel);
-</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.2-representados"></script><script src="./magic-seasons.js?v=2.0"></script><script src="./v742-solicitudes.js?v=7342"></script></body>
+</script><script src="./connect.js?v=66"></script><script src="./signature.js?v=67.2-representados"></script><script src="./magic-seasons.js?v=2.0"></script><script src="./v742-solicitudes.js?v=7343"></script><script src="./v743-parciales.js?v=7343"></script></body>
 </html>
