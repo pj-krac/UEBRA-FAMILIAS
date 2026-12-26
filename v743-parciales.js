@@ -30,7 +30,7 @@
     const res=await db.rpc('v743_family_partials',{p_student:currentStudent.id,p_term:activeTerm});
     if(!live())return;
     if(res.error||!res.data)throw Error('No disponible');
-    const data=res.data;
+    const data=res.data;for(const subject of (data.asignaturas||[])){for(const i of (subject.insumos||[]))F744.sync(i.plazo);F744.sync(subject.proyecto?.plazo);}
     if(!data.disponible){content.innerHTML='<div class="empty-state">'+esc(messages[data.motivo]||'Notas por parcial no disponibles.')+'</div>';return;}
     if(!Array.isArray(data.parciales)||!Array.isArray(data.asignaturas))throw Error('Respuesta inválida');
     let partial=requestedPartial||currentPartial(data.parciales,data.hoy);
@@ -51,8 +51,8 @@
        const kind=isProject?'Proyecto · Sumativa':(i.naturaleza==='S'?'Sumativa':'Formativa')+(i.tipo?' · '+i.tipo:'')+(i.fecha?' · '+date(i.fecha):'');
        const n=numeric(i.nota)?i.nota:i.original;
        const previous=numeric(i.original)&&numeric(i.nota)&&Number(i.original)!==Number(i.nota)?'<div class="f743-original">Original: '+note(i.original)+'</div>':numeric(i.original)&&!numeric(i.nota)?'<div class="f743-original">Resultado definitivo en revisión</div>':'';
-       const action=i.target&&numeric(n)?'<button type="button" class="f743-request" data-f743-target="'+esc(i.target)+'">Solicitar mejora</button>':i.solicitada?'<button type="button" class="f743-history" data-f743-history>Ver solicitud</button>':'';
-       return '<div class="f743-insumo"><div class="f743-insumo-desc"><strong>'+esc(title)+'</strong><small>'+esc(kind)+'</small>'+previous+'</div><div class="f743-insumo-end"><strong class="f743-note'+(numeric(n)&&Number(n)<7?' f743-low':'')+'">'+note(n)+'</strong>'+action+'</div></div>';
+       const action=i.target&&numeric(n)&&i.plazo?.estado!=='VENCIDO'?'<button type="button" class="f743-request" data-f743-target="'+esc(i.target)+'">Solicitar mejora</button>':i.solicitada?'<button type="button" class="f743-history" data-f743-history>Ver solicitud</button>':'';
+       return '<div class="f743-insumo"><div class="f743-insumo-desc"><strong>'+esc(title)+'</strong><small>'+esc(kind)+'</small>'+previous+'</div><div class="f743-insumo-end"><strong class="f743-note'+(numeric(n)&&Number(n)<7?' f743-low':'')+'">'+note(n)+'</strong>'+action+'</div>'+(!i.solicitada&&i.plazo?F744.markup(i.plazo):'')+'</div>';
       };
       const content=activities.map(i=>activity(i)).join('')+(project?activity(project,true):'');
       return '<details class="f743-subject"'+(num||numeric(project?.nota)?' open':'')+'><summary><span><strong>'+esc(subject.asignatura)+'</strong><small>'+(total?num+' de '+total+' evaluaciones calificadas':'Sin insumos registrados')+'</small></span><span class="f743-arrow" aria-hidden="true">⌄</span></summary><div class="f743-subject-body">'+summary+(content||'<p class="f743-empty">Aún no hay insumos registrados en este parcial.</p>')+'</div></details>';
@@ -63,6 +63,7 @@
      content.querySelectorAll('[data-f743-partial]').forEach(b=>b.onclick=()=>{partial=Number(b.dataset.f743Partial);requestedPartial=partial;showPartial();});
      content.querySelector('#f743Refresh').onclick=()=>render();
      content.querySelectorAll('[data-f743-target],[data-f743-history]').forEach(b=>b.onclick=()=>{if(!live())return;const target=b.dataset.f743Target||null;activateTab('familyImprovement');void F742.open(activeTerm,target,true);document.getElementById('familyImprovementTab')?.scrollIntoView({block:'start',behavior:'smooth'});});
+     F744.tick(content);
     }
     showPartial();
    }catch(e){if(live()){content.innerHTML='<div class="empty-state" role="status">No fue posible consultar las notas de este parcial. <button type="button" class="secondary" id="f743Retry">Reintentar</button></div>';content.querySelector('#f743Retry').onclick=()=>render();}}

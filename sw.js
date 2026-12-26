@@ -21,7 +21,9 @@ self.addEventListener("push", event => {
     data: {
       url: data.url || "./"
     },
-    tag: data.tag || "uebra-familias",
+    tag: /calificaci[oó]n|evaluaci[oó]n confirmada|aporte de proyecto/i.test(title)
+      ? (data.id ? "calificacion-"+data.id : "calificacion-"+Date.now()+"-"+Math.random().toString(36).slice(2))
+      : (data.tag || "uebra-familias"),
     renotify: true
   };
 
