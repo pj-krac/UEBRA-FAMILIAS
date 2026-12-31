@@ -1,1 +1,14 @@
 .f742{display:grid;gap:15px;color:#20354b}.f742 h3,.f742 p{margin:0}.f742-head{background:#153857;color:#fff;border-radius:16px;padding:17px;border-bottom:3px solid #d2ad53}.f742-head h3{color:#f4d68d}.f742-head p{color:#fff;line-height:1.4;margin-top:8px;font-size:.91rem}.f742 label{display:grid;gap:5px;font-weight:600;font-size:.9rem}.f742 select,.f742 input:not([type=checkbox]),.f742 textarea{min-height:44px;width:100%;box-sizing:border-box;border:1px solid #d6dfe6;border-radius:10px;padding:10px;background:#fff;color:#20354b}.f742-card{display:grid;gap:10px;background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:14px;margin-bottom:10px;min-width:0}.f742-top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.f742-small{font-size:.86rem;color:#516478;line-height:1.45}.f742 button{width:100%;min-height:44px}.f742 button:disabled{opacity:.55}.f742-check{display:flex!important;gap:9px;align-items:center}.f742-check input{width:20px;height:20px;flex:none}.f742-state{font-size:.78rem;font-weight:650;color:#224b71;background:#e6edf4;border-radius:18px;padding:6px 9px}.f742-state.EN_REVISION,.f742-state.PROGRAMADA{color:#735100;background:#fff2c8}.f742-state.REALIZADA,.f742-success{background:#e1f3e9;color:#16643f}.f742-state.NO_PROCEDE{color:#982c2c;background:#fbe8e8}.f742-success,.f742-error,.f742-scheduled{border-radius:10px;padding:10px;overflow-wrap:anywhere}.f742-error{background:#fbe8e8;color:#982c2c}.f742-scheduled{background:#eff5fb;color:#153857;font-weight:600}.f742-ref{overflow-wrap:anywhere}.f742 details summary{cursor:pointer;color:#365a79;font-size:.85rem}
+
+/* V74.9 · Aviso de cupos para representantes. */
+.f749-quota{display:grid;gap:10px;background:#fff8e9;border:1px solid #ddc48b;border-left:4px solid #a67926;border-radius:12px;padding:14px;color:#624b26;line-height:1.45;font-size:.88rem}
+.f749-quota h3{font-size:1rem;color:#624b26}
+.f749-quota-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f749-quota-grid>div{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1px solid #e5d5b7;border-radius:9px;padding:10px;text-align:center;font-weight:600}
+.f749-quota-grid strong{font-size:1.65rem;line-height:1.1;color:#835e22}
+
+/* V75.0 · Fecha de aplicación de la mejora, no plazo de solicitud. */
+.f750-deadline{padding:10px;border-radius:9px;background:#edf4fb;border:1px solid #cbdce9;color:#284d6d;font-size:.87rem;line-height:1.45}
+.f750-deadline.PAUSA,.f750-deadline.VENCIDA_RECESO{background:#edf2fa;color:#39587d}
+.f750-deadline.PROXIMA,.f750-deadline.VERIFICAR{background:#fff5df;border-color:#e5cd9f;color:#755420}
+.f750-deadline.HOY,.f750-deadline.VENCIDA{background:#fce9e9;border-color:#efc5c5;color:#932b36}
